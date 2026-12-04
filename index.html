@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fluência Diária — Meu App de Inglês</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#F0FDFA',
+                            100: '#CCFBF1',
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                            700: '#0F766E',
+                        },
+                        flame: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #E2E8F0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-shell {
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: #F8FAFC;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+        }
+        .bottom-nav {
+            max-width: 480px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .touch-btn { min-height: 48px; }
+        @keyframes pop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: pop 0.25s ease-out; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+<div class="app-shell pb-24">
+    <!-- Toast de feedback -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg max-w-[90%] text-center transition-all"></div>
+
+    <!-- CONTEÚDO PRINCIPAL (ABAS) -->
+    <main id="app-content" class="px-4 pt-5 pb-6 space-y-5">
+        <!-- Renderizado dinamicamente via JS -->
+    </main>
+
+    <!-- NAVEGAÇÃO INFERIOR FIXA -->
+    <nav class="bottom-nav fixed bottom-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-2 py-2">
+        <div class="grid grid-cols-4 gap-1">
+            <button onclick="switchTab('hoje')" id="nav-hoje" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-brand-600 bg-brand-50">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-[11px] font-semibold">Hoje</span>
+            </button>
+            <button onclick="switchTab('ativa')" id="nav-ativa" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-slate-500">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-[11px] font-semibold">Ativa (15m)</span>
+            </button>
+            <button onclick="switchTab('tempos')" id="nav-tempos" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-slate-500">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                <span class="text-[11px] font-semibold">Tempos Mortos</span>
+            </button>
+            <button onclick="switchTab('barril')" id="nav-barril" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-slate-500">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span class="text-[11px] font-semibold">Barril</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL GENÉRICO (SEMANA / TEMPOS MORTOS / BARRIL) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="modal-box" class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[88vh] overflow-y-auto p-5 shadow-2xl">
+            <!-- Conteúdo do modal -->
+        </div>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// 1. DADOS BASE DO PLANO DE ESTUDOS
+// ==========================================
+
+const DAYS_META = [
+    { key: 'seg', short: 'Seg', full: 'Segunda-feira', jsDay: 1 },
+    { key: 'ter', short: 'Ter', full: 'Terça-feira', jsDay: 2 },
+    { key: 'qua', short: 'Qua', full: 'Quarta-feira', jsDay: 3 },
+    { key: 'qui', short: 'Qui', full: 'Quinta-feira', jsDay: 4 },
+    { key: 'sex', short: 'Sex', full: 'Sexta-feira', jsDay: 5 },
+    { key: 'sab', short: 'Sáb', full: 'Sábado', jsDay: 6 },
+    { key: 'dom', short: 'Dom', full: 'Domingo', jsDay: 0 }
+];
+
+const WEEKS_PLAN = [
+    {
+        id: 1,
+        title: "Rotina & Home Office",
+        focus: "Home Office",
+        grammar: "Simple Present & Conectores de Daily Meeting (First, Then, After that)",
+        chunks: [
+            { en: "I'm currently working on...", ctx: "Ao atualizar sua equipe na daily" },
+            { en: "Let me share my screen real quick.", ctx: "Antes de mostrar algo na call" },
+            { en: "Sorry, you're on mute.", ctx: "Quando um colega fala sem som" },
+            { en: "I'll get back to you on that.", ctx: "Quando precisa checar algo antes" },
+            { en: "That makes total sense.", ctx: "Para concordar naturalmente" },
+            { en: "I'm stepping away for a quick break.", ctx: "Para avisar pausa no chat" }
+        ]
+    },
+    {
+        id: 2,
+        title: "Aeroporto, Imigração & Hotel",
+        focus: "Viagens",
+        grammar: "Polite Requests (Could I..., Would you mind..., I'd like to...)",
+        chunks: [
+            { en: "I'm here for tourism / a conference.", ctx: "Respondendo ao oficial de imigração" },
+            { en: "Could I have a window seat, please?", ctx: "No balcão de check-in" },
+            { en: "Where can I pick up my luggage?", ctx: "Ao desembarcar no aeroporto" },
+            { en: "I have a reservation under my name.", ctx: "Chegando na recepção do hotel" },
+            { en: "Is breakfast included in the rate?", ctx: "Confirmando detalhes da estadia" },
+            { en: "Could you recommend a good place nearby?", ctx: "Pedindo dicas locais" }
+        ]
+    },
+    {
+        id: 3,
+        title: "Abstracts & Leitura Científica",
+        focus: "Mestrado",
+        grammar: "Passive Voice & Academic Verbs (was conducted, indicates, suggests)",
+        chunks: [
+            { en: "This study aims to investigate...", ctx: "Identificando o objetivo do paper" },
+            { en: "The data was collected over six months.", ctx: "Entendendo a metodologia" },
+            { en: "The findings strongly suggest that...", ctx: "Lendo resultados e conclusões" },
+            { en: "Compared to previous research...", ctx: "Conectando com a literatura" },
+            { en: "There is a significant correlation between...", ctx: "Interpretando estatísticas" },
+            { en: "Further research is needed to clarify...", ctx: "Lendo limitações do estudo" }
+        ]
+    },
+    {
+        id: 4,
+        title: "Reuniões Remotas & Prazos",
+        focus: "Home Office",
+        grammar: "Present Continuous & Future Plans (I'm planning to, We're going to)",
+        chunks: [
+            { en: "Can we push the deadline to Friday?", ctx: "Negociando prazo com clareza" },
+            { en: "We're running a bit behind schedule.", ctx: "Avisando atraso sem rodeios" },
+            { en: "Let's wrap this up in five minutes.", ctx: "Conduzindo o fim da reunião" },
+            { en: "I'm hopping on another call now.", ctx: "Encerrando sua participação" },
+            { en: "Just to make sure we're on the same page...", ctx: "Confirmando alinhamento" },
+            { en: "I'll send a follow-up email shortly.", ctx: "Garantindo registro por escrito" }
+        ]
+    },
+    {
+        id: 5,
+        title: "Restaurantes, Transporte & Imprevistos",
+        focus: "Viagens",
+        grammar: "Past Simple (I missed, It didn't work, We went) para relatar situações",
+        chunks: [
+            { en: "Excuse me, does this train go downtown?", ctx: "Confirmando rota no metrô/trem" },
+            { en: "Could we get the check, please?", ctx: "Pedindo a conta no restaurante" },
+            { en: "My flight was delayed by two hours.", ctx: "Explicando um imprevisto" },
+            { en: "My card didn't go through. Can I try again?", ctx: "Resolvendo pagamento" },
+            { en: "I'll have the same, please.", ctx: "Pedindo comida de forma natural" },
+            { en: "I think I got off at the wrong stop.", ctx: "Pedindo ajuda ao se perder" }
+        ]
+    },
+    {
+        id: 6,
+        title: "Explicando sua Pesquisa em Voz Alta",
+        focus: "Mestrado",
+        grammar: "Linking Words (However, Therefore, Due to, In addition)",
+        chunks: [
+            { en: "In simple terms, my research looks at...", ctx: "Explicando o mestrado sem jargão" },
+            { en: "Due to the lack of data, we chose...", ctx: "Justificando uma escolha metodológica" },
+            { en: "However, the results were quite unexpected.", ctx: "Apresentando contraste" },
+            { en: "Therefore, we can conclude that...", ctx: "Fechando um raciocínio" },
+            { en: "One of the main challenges was...", ctx: "Falando sobre dificuldades do estudo" },
+            { en: "That's a great question. Let me think...", ctx: "Ganhando tempo em uma arguição" }
+        ]
+    },
+    {
+        id: 7,
+        title: "Comunicação Assíncrona & Produtividade",
+        focus: "Home Office",
+        grammar: "Modal Verbs (Should, Might, Must) para sugestões e prioridades",
+        chunks: [
+            { en: "We should probably prioritize this task.", ctx: "Sugerindo foco no Slack/Teams" },
+            { en: "It might take a little longer than expected.", ctx: "Gerenciando expectativas" },
+            { en: "Feel free to leave comments on the doc.", ctx: "Pedindo revisão assíncrona" },
+            { en: "No rush on this, whenever you have time.", ctx: "Sendo educado em pedidos" },
+            { en: "I figured out what was causing the issue.", ctx: "Reportando solução" },
+            { en: "Let's touch base tomorrow morning.", ctx: "Combinando alinhamento rápido" }
+        ]
+    },
+    {
+        id: 8,
+        title: "Networking Internacional & Opiniões",
+        focus: "Geral / Carreira",
+        grammar: "Expressing Opinions & Comparisons (In my view, Much better than)",
+        chunks: [
+            { en: "What got you into this field?", ctx: "Iniciando conversa em eventos" },
+            { en: "From my perspective, remote work is...", ctx: "Dando opinião com naturalidade" },
+            { en: "I totally see your point, although...", ctx: "Discordando com elegância" },
+            { en: "It's been great chatting with you!", ctx: "Encerrando conversa de networking" },
+            { en: "Let's stay in touch on LinkedIn.", ctx: "Mantendo a conexão" },
+            { en: "I'm really looking forward to collaborating.", ctx: "Demonstrando interesse genuíno" }
+        ]
+    }
+];
+
+const DAILY_SCHEDULE = {
+    seg: {
+        microHabit: {
+            title: "Narre o início do seu expediente em Home Office",
+            examples: [
+                "I'm turning on my laptop and checking my emails.",
+                "First, I need to finish this report before noon.",
+                "Let me grab a glass of water before the meeting."
+            ]
+        },
+        input: {
+            tag: "Home Office",
+            title: "Vídeo curto sobre produtividade ou trabalho remoto",
+            desc: "Assista 15 min no YouTube (ex: Ali Abdaal ou Matt D'Avella) com legenda em inglês. Foque em entender a ideia geral, sem pausar a cada palavra."
+        },
+        active: {
+            name: "Sentence Mining (Home Office)",
+            defaultMins: 15,
+            steps: [
+                "Volte ao vídeo de Home Office que você acabou de assistir.",
+                "Escolha de 3 a 5 frases curtas que você realmente usaria no dia a dia.",
+                "Leia cada frase em voz alta imaginando a cena (sem traduzir para o português).",
+                "Salve as frases no seu caderno 'Meu Sentence Mining' logo abaixo."
+            ],
+            prompts: [
+                "I usually start my day by reviewing my top three priorities.",
+                "Whenever I feel distracted, I put my phone in another room.",
+                "Working remotely gives me more flexibility to manage my time."
+            ]
+        }
+    },
+    ter: {
+        microHabit: {
+            title: "Narre o preparo do seu café ou almoço",
+            examples: [
+                "I'm boiling some water for my coffee right now.",
+                "I need to chop the vegetables and heat up the pan.",
+                "This smells really good, I'm ready to eat."
+            ]
+        },
+        input: {
+            tag: "Viagens",
+            title: "Travel Vlog em inglês de um destino desejado",
+            desc: "Assista 15 min de um vlog (ex: Kara and Nate) observando como eles interagem em hotéis, restaurantes e aeroportos."
+        },
+        active: {
+            name: "Shadowing & Chorusing (Viagens)",
+            defaultMins: 15,
+            steps: [
+                "Escolha um trecho de 1 a 2 minutos do Travel Vlog com áudio claro.",
+                "Ouça uma frase, pause e repita imediatamente imitando a melodia e emoção.",
+                "Depois, faça Chorusing: fale JUNTO com o vídeo ao mesmo tempo.",
+                "Repita o mesmo trecho 3 vezes até sua boca se acostumar ao ritmo."
+            ],
+            prompts: [
+                "We just landed and we're heading straight to the hotel.",
+                "The view from this window is absolutely unbelievable!",
+                "Let's grab a quick bite before we explore the city."
+            ]
+        }
+    },
+    qua: {
+        microHabit: {
+            title: "Explique mentalmente 1 conceito do seu Mestrado",
+            examples: [
+                "Basically, my research tries to understand how this works.",
+                "The main problem is that we don't have enough data yet.",
+                "If this hypothesis is right, it could improve the process."
+            ]
+        },
+        input: {
+            tag: "Mestrado",
+            title: "Ler um Abstract ou artigo curto de ciência",
+            desc: "Leia por 15 min no ScienceDaily, Nature Briefing ou um paper da sua área. Tente captar o problema, o método e o resultado."
+        },
+        active: {
+            name: "Leitura Ativa Científica",
+            defaultMins: 15,
+            steps: [
+                "Selecione 3 termos ou frases-chave do abstract que você leu.",
+                "Tente explicar o que cada termo significa usando inglês simples (como se explicasse a um amigo).",
+                "Diga em voz alta um resumo de 2 frases sobre o que o estudo descobriu.",
+                "Anote 2 expressões acadêmicas úteis no Sentence Mining."
+            ],
+            prompts: [
+                "In short, the researchers wanted to test whether...",
+                "They analyzed a sample of participants and found that...",
+                "This is interesting because it shows a new way to..."
+            ]
+        }
+    },
+    qui: {
+        microHabit: {
+            title: "Descreva 3 objetos ou ações ao seu redor agora",
+            examples: [
+                "My desk is a bit messy today, I should organize it.",
+                "It's getting cloudy outside, it might rain later.",
+                "My headphones are running out of battery."
+            ]
+        },
+        input: {
+            tag: "Home Office / Viagens",
+            title: "Trecho de podcast de conversação real",
+            desc: "Ouça 15 min de BBC 6 Minute English, All Ears English ou Luke's English Podcast prestando atenção nas reações naturais."
+        },
+        active: {
+            name: "Interação com Pausas",
+            defaultMins: 15,
+            steps: [
+                "Coloque o podcast ou vídeo para tocar novamente.",
+                "Sempre que o apresentador fizer uma pergunta ou der uma opinião, PAUSE.",
+                "Responda em voz alta dando a SUA opinião em inglês (mesmo que simples).",
+                "Se travar em alguma palavra, contorne explicando de outro jeito — não traduza!"
+            ],
+            prompts: [
+                "Honestly, I agree with that because in my experience...",
+                "That's an interesting point, I hadn't thought about it.",
+                "If I were in that situation, I would probably..."
+            ]
+        }
+    },
+    sex: {
+        microHabit: {
+            title: "Planeje seu fim de semana pensando em inglês",
+            examples: [
+                "Tonight I'm going to relax and watch a series.",
+                "Tomorrow morning I want to sleep in a little bit.",
+                "I'm thinking about going for a walk in the afternoon."
+            ]
+        },
+        input: {
+            tag: "Mestrado",
+            title: "Trecho de TED Talk ou vídeo científico (TED-Ed / Kurzgesagt)",
+            desc: "Assista 15 min focando em como o palestrante conecta ideias e pronuncia termos técnicos com clareza."
+        },
+        active: {
+            name: "Shadowing Técnico (TED / Ciência)",
+            defaultMins: 15,
+            steps: [
+                "Escolha 1 minuto de uma explicação clara do TED Talk ou TED-Ed.",
+                "Observe as pausas dramáticas e a ênfase nas palavras importantes.",
+                "Faça shadowing em voz alta acompanhando o palestrante.",
+                "Repita 2 ou 3 vezes focando em fluidez e confiança na voz."
+            ],
+            prompts: [
+                "Have you ever wondered why this happens?",
+                "The answer lies in a surprisingly simple mechanism.",
+                "When we look closer at the evidence, a clear pattern emerges."
+            ]
+        }
+    },
+    sab: {
+        microHabit: {
+            title: "Narre uma atividade de lazer ou saída de casa",
+            examples: [
+                "I'm grabbing my keys and heading out now.",
+                "The weather feels really nice today.",
+                "I'm looking forward to having a great weekend."
+            ]
+        },
+        input: {
+            tag: "Preparação",
+            title: "Escuta de diálogos reais (viagem ou trabalho)",
+            desc: "Assista 15 min de uma série leve (Friends, The Office) ou vídeo de diálogos reais com legenda em inglês."
+        },
+        active: {
+            name: "Simulação / Roleplay em Voz Alta",
+            defaultMins: 30,
+            isRoleplay: true,
+            steps: [
+                "Escolha um dos 3 cenários de Roleplay abaixo (Aeroporto, Home Office ou Mestrado).",
+                "Leia a fala do interlocutor e responda EM VOZ ALTA sem escrever antes.",
+                "Se quiser turbinar, use o modo de voz de uma IA para conversar de verdade.",
+                "Repita o cenário uma segunda vez tentando falar com mais naturalidade."
+            ],
+            roleplays: [
+                {
+                    id: 'airport',
+                    title: '✈️ Check-in & Imigração',
+                    lines: [
+                        { who: 'Officer', text: "Good morning! Passport, please. What is the purpose of your visit?" },
+                        { who: 'Você (dica)', text: "Responda se está a turismo/evento e quantos dias vai ficar." },
+                        { who: 'Officer', text: "Where will you be staying during your trip?" },
+                        { who: 'Você (dica)', text: "Diga o nome do hotel/cidade e se tem passagem de volta." }
+                    ]
+                },
+                {
+                    id: 'homeoffice',
+                    title: '💻 Reunião de Home Office',
+                    lines: [
+                        { who: 'Manager', text: "Hey! How is the project going? Any blockers this week?" },
+                        { who: 'Você (dica)', text: "Diga no que está trabalhando e mencione um pequeno desafio." },
+                        { who: 'Manager', text: "Got it. Do you think we can deliver it by Thursday?" },
+                        { who: 'Você (dica)', text: "Confirme ou negocie o prazo com educação (Could we...)." }
+                    ]
+                },
+                {
+                    id: 'masters',
+                    title: '🎓 Explicando seu Mestrado',
+                    lines: [
+                        { who: 'Researcher', text: "So, what are you currently researching for your Master's?" },
+                        { who: 'Você (dica)', text: "Explique seu tema em 2 frases simples (My research focuses on...)." },
+                        { who: 'Researcher', text: "That sounds fascinating! What methodology are you using?" },
+                        { who: 'Você (dica)', text: "Explique brevemente como coleta ou analisa os dados." }
+                    ]
+                }
+            ]
+        }
+    },
+    dom: {
+        microHabit: {
+            title: "Faça um balanço rápido da sua semana em inglês",
+            examples: [
+                "This week was busy, but I managed to practice every day.",
+                "I feel more comfortable listening to podcasts now.",
+                "Next week I want to focus more on speaking out loud."
+            ]
+        },
+        input: {
+            tag: "Organização",
+            title: "Curadoria do Barril de Conteúdos",
+            desc: "Reserve 15 min para escolher na aba 'Barril' (ou adicionar novos links) os vídeos, podcasts e textos que você vai usar na próxima semana."
+        },
+        active: {
+            name: "Curadoria + Revisão Ativa em Voz Alta",
+            defaultMins: 30,
+            steps: [
+                "Abra seu caderno 'Meu Sentence Mining' abaixo e leia todas as frases da semana em voz alta.",
+                "Para cada frase, crie uma variação nova mudando um detalhe (ex: tempo ou lugar).",
+                "Vá até a aba 'Barril' e garanta que tem materiais prontos para Segunda a Sexta.",
+                "Se concluiu a semana, avance para a próxima semana no card 'Tema da Semana'!"
+            ],
+            prompts: [
+                "Which phrase from this week felt the most natural to say?",
+                "Can I explain this week's theme in three simple sentences?",
+                "I'm ready for next week's English challenge!"
+            ]
+        }
+    }
+};
+
+const DEFAULT_TEMPOS_MORTOS = [
+    { id: 'tm1', time: '07:30', moment: 'Café da manhã', suggestion: '6 Minute English (BBC) ou feed rápido de notícias científicas em inglês.' },
+    { id: 'tm2', time: '08:15', moment: 'Banho e se arrumar', suggestion: "Escuta passiva de podcast de conversação (Luke's English Podcast)." },
+    { id: 'tm3', time: '12:30', moment: 'Almoço', suggestion: 'Vídeo no YouTube (Home Office, TED-Ed ou Travel Vlog) com legenda em inglês.' },
+    { id: 'tm4', time: '15:30', moment: 'Pausa do café (Home Office)', suggestion: '5 min de redes sociais treinadas em inglês ou 1 micro-hábito em voz alta.' },
+    { id: 'tm5', time: '18:00', moment: 'Tarefas domésticas / Caminhada', suggestion: 'Podcast ou re-escutar um áudio que você já entendeu bem.' },
+    { id: 'tm6', time: '21:30', moment: 'Antes de dormir', suggestion: '1 episódio curto de série leve (legenda em inglês) ou leitura leve.' }
+];
+
+const DEFAULT_BARRIL = [
+    // Vídeos
+    { id: 'b1', title: 'Ali Abdaal — Remote Work & Productivity', type: 'Vídeos', duration: 'Médio', interest: 'Home Office', level: 'A2/B1', tip: 'Fala clara e estruturada. Ótimo para Sentence Mining de rotina.', url: 'https://www.youtube.com/results?search_query=Ali+Abdaal+remote+work+productivity' },
+    { id: 'b2', title: "Matt D'Avella — Simple Habits", type: 'Vídeos', duration: 'Curto', interest: 'Home Office', level: 'A2/B1', tip: 'Inglês americano pausado e natural. Excelente para Shadowing.', url: 'https://www.youtube.com/results?search_query=Matt+DAvella+simple+habits' },
+    { id: 'b3', title: 'Kara and Nate — Travel Vlogs', type: 'Vídeos', duration: 'Médio', interest: 'Viagens', level: 'A2/B1', tip: 'Observe expressões reais de aeroportos, hotéis e comida.', url: 'https://www.youtube.com/results?search_query=Kara+and+Nate+travel+vlog' },
+    { id: 'b4', title: 'English Comprehensible Input — Stories', type: 'Vídeos', duration: 'Curto', interest: 'Viagens', level: 'A2', tip: 'Feito 100% no Natural Method com apoio visual para não traduzir.', url: 'https://www.youtube.com/results?search_query=English+Comprehensible+Input+stories' },
+    { id: 'b5', title: 'TED-Ed — Science Animations', type: 'Vídeos', duration: 'Curto', interest: 'Mestrado', level: 'A2/B1', tip: 'Vídeos de 5 min com vocabulário científico visual e legenda ótima.', url: 'https://www.youtube.com/results?search_query=TED-Ed+science' },
+    { id: 'b6', title: 'Kurzgesagt – In a Nutshell', type: 'Vídeos', duration: 'Médio', interest: 'Mestrado', level: 'B1', tip: 'Narração impecável para treinar pronúncia técnica no Shadowing.', url: 'https://www.youtube.com/results?search_query=Kurzgesagt+in+a+nutshell' },
+    // Podcasts
+    { id: 'b7', title: 'BBC 6 Minute English', type: 'Podcasts', duration: 'Curto', interest: 'Mestrado', level: 'A2/B1', tip: 'Perfeito para o café da manhã. Sempre traz vocabulário explicado em inglês.', url: 'https://www.bbc.co.uk/learningenglish/english/features/6-minute-english' },
+    { id: 'b8', title: "Luke's English Podcast", type: 'Podcasts', duration: 'Longo', interest: 'Viagens', level: 'B1', tip: 'Ótimo para escuta passiva no banho ou caminhada.', url: 'https://teacherluke.co.uk/' },
+    { id: 'b9', title: 'All Ears English', type: 'Podcasts', duration: 'Médio', interest: 'Home Office', level: 'A2/B1', tip: 'Foco em conexão real e conversação americana natural.', url: 'https://www.allearsenglish.com/episodes/' },
+    { id: 'b10', title: 'Speak English With Vanessa', type: 'Podcasts', duration: 'Médio', interest: 'Home Office', level: 'A2', tip: 'Ritmo confortável para treinar interação com pausas.', url: 'https://www.youtube.com/results?search_query=Speak+English+With+Vanessa+podcast' },
+    { id: 'b11', title: 'Science Quickly (Scientific American)', type: 'Podcasts', duration: 'Curto', interest: 'Mestrado', level: 'B1', tip: 'Episódios curtinhos de notícias científicas reais.', url: 'https://www.scientificamerican.com/podcast/science-quickly/' },
+    // Séries
+    { id: 'b12', title: 'Friends', type: 'Séries', duration: 'Longo', interest: 'Viagens', level: 'A2/B1', tip: 'Diálogos cotidianos claros. Assista com legenda em inglês.', url: 'https://www.google.com/search?q=watch+Friends+series' },
+    { id: 'b13', title: 'Modern Family', type: 'Séries', duration: 'Longo', interest: 'Viagens', level: 'B1', tip: 'Excelente para pegar ritmo rápido e expressões do dia a dia.', url: 'https://www.google.com/search?q=watch+Modern+Family+series' },
+    { id: 'b14', title: 'The Office (US)', type: 'Séries', duration: 'Longo', interest: 'Home Office', level: 'B1', tip: 'Reuniões, e-mails e dinâmica de escritório com humor.', url: 'https://www.google.com/search?q=watch+The+Office+US' },
+    { id: 'b15', title: 'Our Planet', type: 'Séries', duration: 'Longo', interest: 'Mestrado', level: 'A2/B1', tip: 'Narração pausada e vocabulário científico/ambiental cristalino.', url: 'https://www.google.com/search?q=watch+Our+Planet+Netflix' },
+    { id: 'b16', title: 'Somebody Feed Phil', type: 'Séries', duration: 'Longo', interest: 'Viagens', level: 'A2/B1', tip: 'Viagens internacionais, restaurantes e conversas super leves.', url: 'https://www.google.com/search?q=watch+Somebody+Feed+Phil' },
+    // Textos
+    { id: 'b17', title: 'ScienceDaily — Short Research Summaries', type: 'Textos', duration: 'Curto', interest: 'Mestrado', level: 'B1', tip: 'Resumos de papers em linguagem acessível. Ideal para Quarta.', url: 'https://www.sciencedaily.com/' },
+    { id: 'b18', title: 'BBC Future', type: 'Textos', duration: 'Médio', interest: 'Mestrado', level: 'B1', tip: 'Artigos fascinantes sobre ciência, saúde e tecnologia.', url: 'https://www.bbc.com/future' },
+    { id: 'b19', title: 'News in Levels (Level 2–3)', type: 'Textos', duration: 'Curto', interest: 'Viagens', level: 'A2', tip: 'Textos graduados com áudio para ler sem travar.', url: 'https://www.newsinlevels.com/' },
+    { id: 'b20', title: 'Nature Briefing & Zapier Remote Work Blog', type: 'Textos', duration: 'Médio', interest: 'Home Office', level: 'B1', tip: 'Alterne entre ciência (Nature) e produtividade remota (Zapier).', url: 'https://zapier.com/blog/remote-work/' }
+];
+
+// ==========================================
+// 2. ESTADO & PERSISTÊNCIA (localStorage)
+// ==========================================
+
+const STORAGE_KEY = 'fluencia_diaria_app_v1';
+
+function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getCurrentWeekdayKey() {
+    const jsDay = new Date().getDay();
+    const found = DAYS_META.find(d => d.jsDay === jsDay);
+    return found ? found.key : 'seg';
+}
+
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+        currentWeek: 1,
+        streak: 0,
+        bestStreak: 0,
+        lastCompletedDate: null,
+        weekChecks: {}, // { seg: { micro: bool, tempos: bool, input: bool, active: bool, review: bool }, ... }
+        temposMortos: DEFAULT_TEMPOS_MORTOS,
+        temposDoneToday: { date: getTodayKey(), ids: [] },
+        envChecklist: { phone: false, laptop: false, algo: false },
+        barrilItems: DEFAULT_BARRIL,
+        barrilConsumed: [],
+        sentenceMining: [
+            { id: 'sm1', phrase: "Let me share my screen real quick.", context: "Início de reunião em Home Office" },
+            { id: 'sm2', phrase: "The findings strongly suggest that...", context: "Leitura de abstract do mestrado" }
+        ]
+    };
+}
+
+let state = loadState();
+// Reset diário dos tempos mortos se mudou o dia
+if (!state.temposDoneToday || state.temposDoneToday.date !== getTodayKey()) {
+    state.temposDoneToday = { date: getTodayKey(), ids: [] };
+}
+
+function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// Estado de UI (não precisa persistir)
+let activeTab = 'hoje';
+let selectedDay = getCurrentWeekdayKey();
+let selectedRoleplay = 'airport';
+let barrilFilterType = 'Todos';
+let barrilFilterDur = 'Todas';
+
+// Timer State
+let timerTotalSec = 15 * 60;
+let timerRemainingSec = 15 * 60;
+let timerInterval = null;
+let timerRunning = false;
+
+// ==========================================
+// 3. UTILITÁRIOS (TOAST, AUDIO, STREAK)
+// ==========================================
+
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    el.classList.add('animate-pop');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function playGentleChime() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + idx * 0.18 + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.6);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.18);
+            osc.stop(ctx.currentTime + idx * 0.18 + 0.65);
+        });
+    } catch (e) {}
+}
+
+function getDayChecks(dayKey) {
+    if (!state.weekChecks[dayKey]) {
+        state.weekChecks[dayKey] = { micro: false, tempos: false, input: false, active: false, review: false };
+    }
+    return state.weekChecks[dayKey];
+}
+
+function isDayComplete(dayKey) {
+    const c = getDayChecks(dayKey);
+    return c.micro && c.tempos && c.input && c.active && c.review;
+}
+
+function getDayProgressCount(dayKey) {
+    const c = getDayChecks(dayKey);
+    return [c.micro, c.tempos, c.input, c.active, c.review].filter(Boolean).length;
+}
+
+function checkAndUpdateStreak() {
+    const todayKey = getTodayKey();
+    const todayWeekday = getCurrentWeekdayKey();
+    if (isDayComplete(todayWeekday) && state.lastCompletedDate !== todayKey) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
+        if (state.lastCompletedDate === yKey) {
+            state.streak += 1;
+        } else {
+            state.streak = Math.max(1, state.streak === 0 ? 1 : 1);
+        }
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.lastCompletedDate = todayKey;
+        saveState();
+        playGentleChime();
+        showToast(`🔥 Dia concluído! Sequência: ${state.streak} ${state.streak === 1 ? 'dia' : 'dias'}!`);
+    }
+}
+
+function getWeekCompletionPercent() {
+    let done = 0;
+    DAYS_META.forEach(d => {
+        done += getDayProgressCount(d.key);
+    });
+    return Math.round((done / (7 * 5)) * 100);
+}
+
+// ==========================================
+// 4. NAVEGAÇÃO & RENDERIZAÇÃO PRINCIPAL
+// ==========================================
+
+function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-brand-600', 'bg-brand-50');
+        btn.classList.add('text-slate-500');
+    });
+    const activeBtn = document.getElementById(`nav-${tab}`);
+    if (activeBtn) {
+        activeBtn.classList.remove('text-slate-500');
+        activeBtn.classList.add('text-brand-600', 'bg-brand-50');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+}
+
+function selectWeekday(dayKey) {
+    selectedDay = dayKey;
+    // Ajusta timer default ao trocar de dia se não estiver rodando
+    if (!timerRunning) {
+        const mins = DAILY_SCHEDULE[selectedDay].active.defaultMins || 15;
+        timerTotalSec = mins * 60;
+        timerRemainingSec = mins * 60;
+    }
+    render();
+}
+
+function render() {
+    const container = document.getElementById('app-content');
+    if (activeTab === 'hoje') container.innerHTML = renderHoje();
+    else if (activeTab === 'ativa') container.innerHTML = renderAtiva();
+    else if (activeTab === 'tempos') container.innerHTML = renderTempos();
+    else if (activeTab === 'barril') container.innerHTML = renderBarril();
+}
+
+// ==========================================
+// 5. ABA 1: HOJE
+// ==========================================
+
+function renderHoje() {
+    const weekPct = getWeekCompletionPercent();
+    const weekObj = WEEKS_PLAN.find(w => w.id === state.currentWeek) || WEEKS_PLAN[0];
+    const daySchedule = DAILY_SCHEDULE[selectedDay];
+    const dayMeta = DAYS_META.find(d => d.key === selectedDay);
+    const checks = getDayChecks(selectedDay);
+    const allDone = isDayComplete(selectedDay);
+    const temposDoneCount = state.temposDoneToday.ids.length;
+    const temposTotalCount = state.temposMortos.length;
+
+    const streakMsg = state.streak === 0
+        ? "Conclua hoje para acender sua chama!"
+        : state.streak < 4 ? "Ótimo começo! Mantenha o ritmo." : "Incrível! Você está pensando em inglês!";
+
+    return `
+    <!-- 1. CABEÇALHO DE STREAK E RESUMO SEMANAL -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-flame-50 border border-flame-100 flex items-center justify-center">
+                    <svg class="w-7 h-7 text-flame-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12.75 2.25c.39 2.34-.5 4.24-1.88 5.63-.77.77-1.62 1.44-1.62 2.87 0 1.24.98 2.25 2.25 2.25 1.85 0 3.25-1.67 3.25-3.75 0-.55-.08-1.08-.23-1.57 2.48 1.54 4.23 4.3 4.23 7.57 0 4.56-3.69 8.25-8.25 8.25S2.25 19.81 2.25 15.25c0-3.48 2.13-6.64 5.25-8.32-.17.92-.1 1.98.38 2.82.22-2.75 1.95-5.73 4.87-7.5z"/></svg>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-2xl font-extrabold text-slate-900">${state.streak}</span>
+                        <span class="text-sm font-semibold text-slate-600">${state.streak === 1 ? 'dia seguido' : 'dias seguidos'}</span>
+                    </div>
+                    <p class="text-xs text-slate-500">${streakMsg}</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Recorde</span>
+                <span class="text-sm font-bold text-flame-600">🏆 ${state.bestStreak}d</span>
+            </div>
+        </div>
+
+        <!-- Resumo da Semana + Seletor de Dias -->
+        <div class="pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                <span class="text-slate-600">Progresso da semana</span>
+                <span class="text-brand-600">${weekPct}% concluída</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-3">
+                <div class="bg-brand-600 h-full rounded-full transition-all duration-300" style="width: ${weekPct}%"></div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">
+                ${DAYS_META.map(d => {
+                    const cnt = getDayProgressCount(d.key);
+                    const done = cnt === 5;
+                    const partial = cnt > 0 && cnt < 5;
+                    const isSel = selectedDay === d.key;
+                    const isToday = getCurrentWeekdayKey() === d.key;
+                    return `
+                    <button onclick="selectWeekday('${d.key}')" class="flex flex-col items-center justify-center py-2 rounded-2xl border transition-all ${isSel ? 'border-brand-600 bg-brand-50 shadow-xs' : 'border-transparent bg-slate-50'}">
+                        <span class="text-[11px] font-bold ${isSel ? 'text-brand-700' : 'text-slate-500'}">${d.short}</span>
+                        <div class="mt-1 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${done ? 'bg-brand-600 text-white' : partial ? 'bg-flame-100 text-flame-600 border border-flame-300' : 'bg-white border border-slate-200 text-slate-400'}">
+                            ${done ? '✓' : partial ? cnt : (isToday ? '•' : '')}
+                        </div>
+                    </button>`;
+                }).join('')}
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. TEMA DA SEMANA -->
+    <section class="bg-gradient-to-br from-brand-600 to-brand-700 text-white rounded-3xl p-5 shadow-md space-y-3">
+        <div class="flex items-start justify-between gap-2">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Semana ${weekObj.id} de 8</span>
+                    <span class="text-xs font-medium bg-white/15 px-2.5 py-0.5 rounded-full">${weekObj.focus}</span>
+                </div>
+                <h2 class="text-lg font-extrabold leading-snug">${weekObj.title}</h2>
+            </div>
+        </div>
+        <p class="text-xs text-brand-50 bg-black/15 rounded-xl p-2.5">
+            <strong class="text-white">Gramática-chave:</strong> ${weekObj.grammar}
+        </p>
+        <div class="space-y-1.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-brand-100">6 Chunks para pensar direto em inglês:</p>
+            <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1 no-scrollbar">
+                ${weekObj.chunks.map(c => `
+                    <div class="bg-white/10 backdrop-blur-xs rounded-xl px-3 py-2">
+                        <p class="text-sm font-semibold text-white">"${c.en}"</p>
+                        <p class="text-[11px] text-brand-100">${c.ctx}</p>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+        <button onclick="openWeekModal()" class="touch-btn w-full bg-white text-brand-700 font-bold text-sm rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform">
+            <span>Trocar ou Avançar Semana</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+        </button>
+    </section>
+
+    <!-- MENSAGEM DE CELEBRAÇÃO -->
+    ${allDone ? `
+    <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 flex items-center gap-3 animate-pop">
+        <div class="text-3xl">🎉</div>
+        <div>
+            <h3 class="font-bold text-emerald-900 text-sm">Missão de ${dayMeta.full} concluída!</h3>
+            <p class="text-xs text-emerald-700">Seu cérebro está construindo conexões diretas em inglês. Até amanhã!</p>
+        </div>
+    </div>` : ''}
+
+    <!-- 3. CHECKLIST ORDENADO DE HOJE -->
+    <section class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+            <h3 class="text-base font-extrabold text-slate-900">Roteiro de ${dayMeta.full}</h3>
+            <span class="text-xs font-semibold text-slate-500">${getDayProgressCount(selectedDay)}/5 feitos</span>
+        </div>
+
+        <!-- Item 1: Micro-hábito -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border ${checks.micro ? 'border-brand-200 bg-brand-50/30' : 'border-slate-100'}">
+            <div class="flex items-start gap-3">
+                <button onclick="toggleDayCheck('micro')" class="mt-0.5 w-7 h-7 shrink-0 rounded-xl border-2 flex items-center justify-center transition-colors ${checks.micro ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                    ${checks.micro ? '✓' : ''}
+                </button>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-[11px] font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-md">1. Micro-hábito • 2 min</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900 ${checks.micro ? 'line-through text-slate-400' : ''}">${daySchedule.microHabit.title}</h4>
+                    <div class="mt-2 space-y-1 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                        ${daySchedule.microHabit.examples.map(ex => `<p class="text-xs font-medium text-slate-700">• "${ex}"</p>`).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item 2: Tempos Mortos -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border ${checks.tempos ? 'border-brand-200 bg-brand-50/30' : 'border-slate-100'}">
+            <div class="flex items-start gap-3">
+                <button onclick="toggleDayCheck('tempos')" class="mt-0.5 w-7 h-7 shrink-0 rounded-xl border-2 flex items-center justify-center transition-colors ${checks.tempos ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                    ${checks.tempos ? '✓' : ''}
+                </button>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">2. Tempos Mortos</span>
+                        <span class="text-xs font-bold text-slate-500">${temposDoneCount}/${temposTotalCount} hoje</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900 ${checks.tempos ? 'line-through text-slate-400' : ''}">Imersão passiva na sua rotina</h4>
+                    <p class="text-xs text-slate-500 mt-1">Aproveite café, banho, almoço ou caminhada ouvindo inglês sem pressão.</p>
+                    <button onclick="switchTab('tempos')" class="touch-btn mt-3 w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-2xl flex items-center justify-center gap-1.5">
+                        <span>Abrir Meus Tempos Mortos</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item 3: Comprehensible Input -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border ${checks.input ? 'border-brand-200 bg-brand-50/30' : 'border-slate-100'}">
+            <div class="flex items-start gap-3">
+                <button onclick="toggleDayCheck('input')" class="mt-0.5 w-7 h-7 shrink-0 rounded-xl border-2 flex items-center justify-center transition-colors ${checks.input ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                    ${checks.input ? '✓' : ''}
+                </button>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">3. Input • 15 min</span>
+                        <span class="text-[11px] font-semibold text-slate-500">${daySchedule.input.tag}</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900 ${checks.input ? 'line-through text-slate-400' : ''}">${daySchedule.input.title}</h4>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${daySchedule.input.desc}</p>
+                    <button onclick="switchTab('barril')" class="mt-2.5 text-xs font-bold text-brand-600 inline-flex items-center gap-1">
+                        <span>Escolher conteúdo no Barril</span> →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item 4: Imersão Ativa -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border ${checks.active ? 'border-brand-200 bg-brand-50/30' : 'border-slate-100'}">
+            <div class="flex items-start gap-3">
+                <button onclick="toggleDayCheck('active')" class="mt-0.5 w-7 h-7 shrink-0 rounded-xl border-2 flex items-center justify-center transition-colors ${checks.active ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                    ${checks.active ? '✓' : ''}
+                </button>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">4. Imersão Ativa • ${daySchedule.active.defaultMins} min</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900 ${checks.active ? 'line-through text-slate-400' : ''}">${daySchedule.active.name}</h4>
+                    <button onclick="switchTab('ativa')" class="touch-btn mt-3 w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Iniciar ${daySchedule.active.defaultMins} min agora</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item 5: Revisão Relâmpago -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border ${checks.review ? 'border-brand-200 bg-brand-50/30' : 'border-slate-100'}">
+            <div class="flex items-start gap-3">
+                <button onclick="toggleDayCheck('review')" class="mt-0.5 w-7 h-7 shrink-0 rounded-xl border-2 flex items-center justify-center transition-colors ${checks.review ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                    ${checks.review ? '✓' : ''}
+                </button>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-md">5. Revisão Relâmpago • 3 min</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900 ${checks.review ? 'line-through text-slate-400' : ''}">Anki / Frases salvas em voz alta</h4>
+                    <p class="text-xs text-slate-500 mt-1">Revise de 3 a 5 frases do seu Sentence Mining em voz alta, visualizando o contexto sem traduzir.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    `;
+}
+
+function toggleDayCheck(field) {
+    const checks = getDayChecks(selectedDay);
+    checks[field] = !checks[field];
+    saveState();
+    checkAndUpdateStreak();
+    render();
+}
+
+// ==========================================
+// 6. ABA 2: IMERSÃO ATIVA (15 MIN)
+// ==========================================
+
+function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function renderAtiva() {
+    const dayMeta = DAYS_META.find(d => d.key === selectedDay);
+    const act = DAILY_SCHEDULE[selectedDay].active;
+    const checks = getDayChecks(selectedDay);
+    const pct = Math.max(0, Math.min(100, ((timerTotalSec - timerRemainingSec) / timerTotalSec) * 100));
+
+    return `
+    <header class="flex items-center justify-between">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">${dayMeta.full}</span>
+            <h1 class="text-xl font-extrabold text-slate-900">${act.name}</h1>
+        </div>
+    </header>
+
+    <!-- TEMPORIZADOR INTERATIVO -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 text-center space-y-4">
+        <div class="flex justify-center gap-2">
+            <button onclick="setTimerPreset(15)" class="px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${timerTotalSec === 900 ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'}">15:00</button>
+            <button onclick="setTimerPreset(30)" class="px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${timerTotalSec === 1800 ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'}">30:00 (Sáb/Dom)</button>
+        </div>
+
+        <div id="timer-display" class="text-5xl font-extrabold tracking-tight text-slate-900 tabular-nums py-1">
+            ${formatTime(timerRemainingSec)}
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+            <div id="timer-bar" class="bg-brand-600 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+            <button onclick="toggleTimer()" class="touch-btn rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm ${timerRunning ? 'bg-amber-500 text-white' : 'bg-brand-600 text-white'}">
+                <span>${timerRunning ? 'Pausar' : 'Iniciar'}</span>
+            </button>
+            <button onclick="resetTimer()" class="touch-btn rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">
+                Reiniciar
+            </button>
+        </div>
+    </section>
+
+    <!-- PASSO A PASSO ANTI-TRADUÇÃO -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
+        <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Como fazer (sem traduzir)</h2>
+        <ol class="space-y-2.5">
+            ${act.steps.map((st, idx) => `
+                <li class="flex items-start gap-3 text-sm text-slate-700">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center mt-0.5">${idx + 1}</span>
+                    <span class="leading-snug">${st}</span>
+                </li>
+            `).join('')}
+        </ol>
+    </section>
+
+    <!-- PRÁTICA EM INGLÊS / ROLEPLAY -->
+    <section class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-brand-400">Prática em Inglês — Fale em voz alta</h2>
+        ${act.isRoleplay ? `
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                ${act.roleplays.map(rp => `
+                    <button onclick="selectRoleplay('${rp.id}')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-colors ${selectedRoleplay === rp.id ? 'bg-brand-500 text-white' : 'bg-white/10 text-slate-300'}">${rp.title}</button>
+                `).join('')}
+            </div>
+            <div class="space-y-2.5 pt-1">
+                ${(act.roleplays.find(r => r.id === selectedRoleplay) || act.roleplays[0]).lines.map(l => `
+                    <div class="rounded-2xl p-3 ${l.who.startsWith('Você') ? 'bg-brand-600/30 border border-brand-500/40 ml-4' : 'bg-white/10 mr-4'}">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-brand-300 block mb-0.5">${l.who}</span>
+                        <p class="text-sm font-medium">${l.text}</p>
+                    </div>
+                `).join('')}
+            </div>
+        ` : `
+            <div class="space-y-2">
+                ${act.prompts.map(p => `
+                    <div class="bg-white/10 rounded-2xl p-3 text-sm font-medium text-slate-100">
+                        "${p}"
+                    </div>
+                `).join('')}
+            </div>
+        `}
+    </section>
+
+    <!-- BOTÃO CONCLUIR IMERSÃO ATIVA -->
+    <button onclick="completeActiveToday()" class="touch-btn w-full rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all ${checks.active ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-brand-600 text-white active:scale-[0.98]'}">
+        <span>${checks.active ? '✓ Imersão Ativa de Hoje Concluída!' : 'Concluir Imersão Ativa de Hoje'}</span>
+    </button>
+
+    <!-- MINI-CADERNO: MEU SENTENCE MINING -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+        <div>
+            <h2 class="text-base font-extrabold text-slate-900">Meu Sentence Mining</h2>
+            <p class="text-xs text-slate-500">Salve frases úteis em inglês + o contexto em que você usaria.</p>
+        </div>
+        <form onsubmit="addSentenceMining(event)" class="space-y-2.5">
+            <input id="sm-phrase" type="text" required placeholder="Frase em inglês (ex: I'll get back to you)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-brand-500">
+            <input id="sm-context" type="text" placeholder="Contexto (ex: Reunião de home office)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-brand-500">
+            <button type="submit" class="touch-btn w-full bg-slate-900 text-white font-bold text-sm rounded-2xl">+ Salvar Frase</button>
+        </form>
+        <div class="space-y-2 pt-1">
+            ${state.sentenceMining.length === 0 ? `<p class="text-xs text-slate-400 text-center py-3">Nenhuma frase salva ainda.</p>` : state.sentenceMining.map(item => `
+                <div class="flex items-start justify-between gap-2 bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">"${item.phrase}"</p>
+                        ${item.context ? `<p class="text-xs text-slate-500 mt-0.5">${item.context}</p>` : ''}
+                    </div>
+                    <button onclick="deleteSentenceMining('${item.id}')" class="p-2 text-slate-400 hover:text-red-500" aria-label="Excluir">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </div>
+            `).join('')}
+        </div>
+    </section>
+    `;
+}
+
+function setTimerPreset(mins) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    timerTotalSec = mins * 60;
+    timerRemainingSec = mins * 60;
+    render();
+}
+
+function toggleTimer() {
+    if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        render();
+    } else {
+        if (timerRemainingSec <= 0) timerRemainingSec = timerTotalSec;
+        timerRunning = true;
+        render();
+        timerInterval = setInterval(() => {
+            timerRemainingSec--;
+            const disp = document.getElementById('timer-display');
+            const bar = document.getElementById('timer-bar');
+            if (disp) disp.textContent = formatTime(timerRemainingSec);
+            if (bar) bar.style.width = `${((timerTotalSec - timerRemainingSec) / timerTotalSec) * 100}%`;
+            if (timerRemainingSec <= 0) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                playGentleChime();
+                showToast('⏰ Tempo concluído! Excelente prática ativa!');
+                render();
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    timerRemainingSec = timerTotalSec;
+    render();
+}
+
+function selectRoleplay(id) {
+    selectedRoleplay = id;
+    render();
+}
+
+function completeActiveToday() {
+    const checks = getDayChecks(selectedDay);
+    checks.active = !checks.active;
+    saveState();
+    checkAndUpdateStreak();
+    if (checks.active) showToast('✅ Imersão Ativa sincronizada com a tela Hoje!');
+    render();
+}
+
+function addSentenceMining(e) {
+    e.preventDefault();
+    const phrase = document.getElementById('sm-phrase').value.trim();
+    const context = document.getElementById('sm-context').value.trim();
+    if (!phrase) return;
+    state.sentenceMining.unshift({ id: 'sm_' + Date.now(), phrase, context });
+    saveState();
+    showToast('📝 Frase salva no seu caderno!');
+    render();
+}
+
+function deleteSentenceMining(id) {
+    state.sentenceMining = state.sentenceMining.filter(i => i.id !== id);
+    saveState();
+    render();
+}
+
+// ==========================================
+// 7. ABA 3: MEUS TEMPOS MORTOS
+// ==========================================
+
+function renderTempos() {
+    const doneIds = state.temposDoneToday.ids;
+    const sorted = [...state.temposMortos].sort((a, b) => a.time.localeCompare(b.time));
+
+    return `
+    <header class="flex items-center justify-between">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Imersão Passiva</span>
+            <h1 class="text-xl font-extrabold text-slate-900">Meus Tempos Mortos</h1>
+        </div>
+        <button onclick="openTempoModal()" class="touch-btn px-4 bg-brand-600 text-white font-bold text-xs rounded-2xl shadow-sm">
+            + Novo Horário
+        </button>
+    </header>
+
+    <!-- AMBIENTE IMERSIVO -->
+    <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ambiente Imersivo (Configuração Fixa)</h2>
+        ${[
+            { key: 'phone', label: 'Celular configurado em inglês' },
+            { key: 'laptop', label: 'Notebook / PC em inglês' },
+            { key: 'algo', label: 'Algoritmo do YouTube/Redes treinado em inglês' }
+        ].map(env => `
+            <button onclick="toggleEnv('${env.key}')" class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 text-left">
+                <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold ${state.envChecklist[env.key] ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                    ${state.envChecklist[env.key] ? '✓' : ''}
+                </div>
+                <span class="text-sm font-medium ${state.envChecklist[env.key] ? 'line-through text-slate-400' : 'text-slate-800'}">${env.label}</span>
+            </button>
+        `).join('')}
+    </section>
+
+    <!-- LISTA CRONOLÓGICA -->
+    <section class="space-y-3">
+        ${sorted.map(tm => {
+            const isDone = doneIds.includes(tm.id);
+            return `
+            <div class="bg-white rounded-3xl p-4 shadow-sm border ${isDone ? 'border-brand-200 bg-brand-50/30' : 'border-slate-100'}">
+                <div class="flex items-start gap-3">
+                    <button onclick="toggleTempoDone('${tm.id}')" class="mt-0.5 w-7 h-7 shrink-0 rounded-xl border-2 flex items-center justify-center transition-colors ${isDone ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                        ${isDone ? '✓' : ''}
+                    </button>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-brand-700 bg-brand-100 px-2.5 py-0.5 rounded-lg">${tm.time}</span>
+                            <button onclick="openTempoModal('${tm.id}')" class="text-xs font-semibold text-slate-400 hover:text-brand-600 px-2 py-1">Editar</button>
+                        </div>
+                        <h3 class="font-bold text-sm text-slate-900 mt-1.5 ${isDone ? 'line-through text-slate-400' : ''}">${tm.moment}</h3>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${tm.suggestion}</p>
+                    </div>
+                </div>
+            </div>`;
+        }).join('')}
+    </section>
+    `;
+}
+
+function toggleEnv(key) {
+    state.envChecklist[key] = !state.envChecklist[key];
+    saveState();
+    render();
+}
+
+function toggleTempoDone(id) {
+    const idx = state.temposDoneToday.ids.indexOf(id);
+    if (idx > -1) state.temposDoneToday.ids.splice(idx, 1);
+    else state.temposDoneToday.ids.push(id);
+
+    // Se marcou pelo menos 2 tempos mortos hoje, ajuda a lembrar de marcar na tela Hoje
+    if (state.temposDoneToday.ids.length >= 2) {
+        const todayChecks = getDayChecks(getCurrentWeekdayKey());
+        if (!todayChecks.tempos) {
+            todayChecks.tempos = true;
+            checkAndUpdateStreak();
+            showToast('🎧 Tempos Mortos concluídos e marcados na tela Hoje!');
+        }
+    }
+    saveState();
+    render();
+}
+
+// ==========================================
+// 8. ABA 4: BARRIL DE CONTEÚDOS
+// ==========================================
+
+function renderBarril() {
+    const types = ['Todos', 'Vídeos', 'Podcasts', 'Séries', 'Textos'];
+    const durs = [
+        { key: 'Todas', label: 'Todas' },
+        { key: 'Curto', label: 'Curto (5–10m)' },
+        { key: 'Médio', label: 'Médio (10–20m)' },
+        { key: 'Longo', label: 'Longo (20+m)' }
+    ];
+
+    const filtered = state.barrilItems.filter(item => {
+        const matchType = barrilFilterType === 'Todos' || item.type === barrilFilterType;
+        const matchDur = barrilFilterDur === 'Todas' || item.duration === barrilFilterDur;
+        return matchType && matchDur;
+    });
+
+    return `
+    <header class="flex items-center justify-between">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Curadoria A2/B1</span>
+            <h1 class="text-xl font-extrabold text-slate-900">Barril de Conteúdos</h1>
+        </div>
+        <button onclick="openBarrilModal()" class="touch-btn px-4 bg-brand-600 text-white font-bold text-xs rounded-2xl shadow-sm">
+            + Adicionar
+        </button>
+    </header>
+
+    <!-- FILTROS -->
+    <section class="space-y-2.5">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${types.map(t => `
+                <button onclick="setBarrilType('${t}')" class="touch-btn shrink-0 px-4 rounded-2xl text-xs font-bold transition-colors ${barrilFilterType === t ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${t}</button>
+            `).join('')}
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${durs.map(d => `
+                <button onclick="setBarrilDur('${d.key}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${barrilFilterDur === d.key ? 'bg-brand-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${d.label}</button>
+            `).join('')}
+        </div>
+    </section>
+
+    <!-- LISTA DE CONTEÚDOS -->
+    <section class="space-y-3">
+        ${filtered.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center text-sm text-slate-400">Nenhum conteúdo com esses filtros.</div>` : filtered.map(item => {
+            const consumed = state.barrilConsumed.includes(item.id);
+            const interestColor = item.interest === 'Mestrado' ? 'bg-purple-100 text-purple-700' : item.interest === 'Viagens' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700';
+            return `
+            <article class="bg-white rounded-3xl p-4 shadow-sm border ${consumed ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100'} space-y-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md ${interestColor}">${item.interest}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${item.type}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${item.duration}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700">${item.level || 'A2/B1'}</span>
+                </div>
+                <h3 class="font-extrabold text-sm text-slate-900">${item.title}</h3>
+                ${item.tip ? `<p class="text-xs text-slate-600 leading-relaxed">💡 ${item.tip}</p>` : ''}
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <a href="${item.url || 'https://www.youtube.com/results?search_query=' + encodeURIComponent(item.title)}" target="_blank" rel="noopener" class="touch-btn rounded-2xl bg-slate-100 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
+                        <span>Abrir</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                    <button onclick="toggleBarrilConsumed('${item.id}')" class="touch-btn rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 ${consumed ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700 border border-brand-200'}">
+                        <span>${consumed ? '✓ Consumido' : 'Marcar Consumido'}</span>
+                    </button>
+                </div>
+            </article>`;
+        }).join('')}
+    </section>
+    `;
+}
+
+function setBarrilType(t) { barrilFilterType = t; render(); }
+function setBarrilDur(d) { barrilFilterDur = d; render(); }
+function toggleBarrilConsumed(id) {
+    const idx = state.barrilConsumed.indexOf(id);
+    if (idx > -1) state.barrilConsumed.splice(idx, 1);
+    else {
+        state.barrilConsumed.push(id);
+        showToast('🎯 Conteúdo marcado como consumido!');
+    }
+    saveState();
+    render();
+}
+
+// ==========================================
+// 9. MODAIS (SEMANA, TEMPOS MORTOS, BARRIL)
+// ==========================================
+
+function openModal(html) {
+    const overlay = document.getElementById('modal-overlay');
+    document.getElementById('modal-box').innerHTML = html;
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+}
+
+function closeModal() {
+    const overlay = document.getElementById('modal-overlay');
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+}
+
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-overlay') closeModal();
+});
+
+function openWeekModal() {
+    openModal(`
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Escolher Semana do Plano</h3>
+            <button onclick="closeModal()" class="p-2 text-slate-400 font-bold text-lg">✕</button>
+        </div>
+        <div class="space-y-2.5">
+            ${WEEKS_PLAN.map(w => `
+                <button onclick="selectWeek(${w.id})" class="w-full text-left p-3.5 rounded-2xl border transition-all ${state.currentWeek === w.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white'}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-brand-700">Semana ${w.id} • ${w.focus}</span>
+                        ${state.currentWeek === w.id ? '<span class="text-xs font-bold text-brand-600">Atual ✓</span>' : ''}
+                    </div>
+                    <p class="font-bold text-sm text-slate-900 mt-0.5">${w.title}</p>
+                </button>
+            `).join('')}
+        </div>
+    `);
+}
+
+function selectWeek(id) {
+    state.currentWeek = id;
+    saveState();
+    closeModal();
+    showToast(`📅 Semana ${id} ativada!`);
+    render();
+}
+
+function openTempoModal(editId = null) {
+    const existing = editId ? state.temposMortos.find(t => t.id === editId) : null;
+    openModal(`
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">${existing ? 'Editar Momento' : 'Novo Tempo Morto'}</h3>
+            <button onclick="closeModal()" class="p-2 text-slate-400 font-bold text-lg">✕</button>
+        </div>
+        <form onsubmit="saveTempoForm(event, '${editId || ''}')" class="space-y-3">
+            <div>
+                <label class="text-xs font-bold text-slate-600 block mb-1">Horário</label>
+                <input id="tm-time" type="time" required value="${existing ? existing.time : '10:00'}" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-600 block mb-1">Momento da rotina</label>
+                <input id="tm-moment" type="text" required value="${existing ? existing.moment : ''}" placeholder="Ex: Academia / Transporte" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-600 block mb-1">O que consumir em inglês</label>
+                <textarea id="tm-sugg" rows="2" required placeholder="Ex: Ouvir 1 episódio de podcast..." class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">${existing ? existing.suggestion : ''}</textarea>
+            </div>
+            <div class="flex gap-2 pt-2">
+                ${existing ? `<button type="button" onclick="deleteTempo('${existing.id}')" class="touch-btn px-4 rounded-2xl bg-red-50 text-red-600 font-bold text-sm">Excluir</button>` : ''}
+                <button type="submit" class="touch-btn flex-1 rounded-2xl bg-brand-600 text-white font-bold text-sm">Salvar</button>
+            </div>
+        </form>
+    `);
+}
+
+function saveTempoForm(e, editId) {
+    e.preventDefault();
+    const time = document.getElementById('tm-time').value;
+    const moment = document.getElementById('tm-moment').value.trim();
+    const suggestion = document.getElementById('tm-sugg').value.trim();
+    if (editId) {
+        const idx = state.temposMortos.findIndex(t => t.id === editId);
+        if (idx > -1) state.temposMortos[idx] = { id: editId, time, moment, suggestion };
+    } else {
+        state.temposMortos.push({ id: 'tm_' + Date.now(), time, moment, suggestion });
+    }
+    saveState();
+    closeModal();
+    showToast('⏱️ Rotina atualizada!');
+    render();
+}
+
+function deleteTempo(id) {
+    state.temposMortos = state.temposMortos.filter(t => t.id !== id);
+    saveState();
+    closeModal();
+    render();
+}
+
+function openBarrilModal() {
+    openModal(`
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Adicionar ao Barril</h3>
+            <button onclick="closeModal()" class="p-2 text-slate-400 font-bold text-lg">✕</button>
+        </div>
+        <form onsubmit="saveBarrilForm(event)" class="space-y-3">
+            <input id="b-title" type="text" required placeholder="Título em inglês (ex: TED Talk on Focus)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+            <input id="b-url" type="url" placeholder="Link opcional (https://...)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+                <select id="b-type" class="px-3 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+                    <option value="Vídeos">Vídeos</option>
+                    <option value="Podcasts">Podcasts</option>
+                    <option value="Séries">Séries</option>
+                    <option value="Textos">Textos</option>
+                </select>
+                <select id="b-dur" class="px-3 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+                    <option value="Curto">Curto (5–10m)</option>
+                    <option value="Médio">Médio (10–20m)</option>
+                    <option value="Longo">Longo (20+m)</option>
+                </select>
+            </div>
+            <select id="b-interest" class="w-full px-3 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+                <option value="Home Office">Tema: Home Office</option>
+                <option value="Viagens">Tema: Viagens</option>
+                <option value="Mestrado">Tema: Mestrado</option>
+            </select>
+            <input id="b-tip" type="text" placeholder="Dica rápida (opcional)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+            <button type="submit" class="touch-btn w-full rounded-2xl bg-brand-600 text-white font-bold text-sm">Salvar no Barril</button>
+        </form>
+    `);
+}
+
+function saveBarrilForm(e) {
+    e.preventDefault();
+    state.barrilItems.unshift({
+        id: 'b_' + Date.now(),
+        title: document.getElementById('b-title').value.trim(),
+        url: document.getElementById('b-url').value.trim(),
+        type: document.getElementById('b-type').value,
+        duration: document.getElementById('b-dur').value,
+        interest: document.getElementById('b-interest').value,
+        level: 'Personalizado',
+        tip: document.getElementById('b-tip').value.trim()
+    });
+    saveState();
+    closeModal();
+    showToast('📦 Adicionado ao seu Barril!');
+    render();
+}
+
+// ==========================================
+// 10. INICIALIZAÇÃO
+// ==========================================
+render();
+</script>
+</body>
+</html>
